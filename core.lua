@@ -75,6 +75,7 @@ local AddonDB_Defaults = {
             paragonColorOverride = false,
             patternChatFrame = "[name] ([c_standing]): [c_change]/[c_session] ([currentPercent]) [bar]",
             patternChatFrameOverride = false,
+            threshold = 0, -- no message for changes smaller than this (gains and losses alike), 0 = all
         },
         Bars = {
             enabled = true,
@@ -708,8 +709,9 @@ end
 function private.printReputation(info)
     if not Options.Enabled then return end
     if Addon.IsIgnored(info.faction) and not info.test then return end
-    local message = Addon:ConstructMessage(info, Options.Reputation.pattern
-)
+    -- below the threshold: no message, but tracking, bars and session gains go on (info.change is already absolute)
+    local threshold = Options.Reputation.threshold or 0
+    local message = (info.test or (info.change or 0) >= threshold) and Addon:ConstructMessage(info, Options.Reputation.pattern)
     if message and message ~= "" then
         Addon:Pour(message, 1, 1, 1)
         if Options.sinkChat and (Options.sink20OutputSink ~= "ChatFrame") then

@@ -395,6 +395,21 @@ local options = {
                                     width = "half",
                                     func = function() Addon.db.profile.Reputation.pattern = Addon.CONST.PATTERN end
                                 },
+                                Threshold = {
+                                    type = "range",
+                                    order = 3,
+                                    name = "Minimum change",
+                                    desc = "No message for reputation changes smaller than this (gains and losses alike). Bars, tracking and session gains still update. 0 shows every change.",
+                                    min = 0,
+                                    max = 100000,
+                                    softMax = 1000,
+                                    step = 1,
+                                    bigStep = 10,
+                                    get = function(info) return Addon.db.profile.Reputation.threshold end,
+                                    set = function(info, value)
+                                        Addon.db.profile.Reputation.threshold = value
+                                    end
+                                },
                             },
                         },
                         TagsHeader = {

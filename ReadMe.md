@@ -34,6 +34,7 @@ Factions you don't want to hear about can be ignored on the `Ignored` tab (or wi
 Chat commands: `/pr config` opens the options window, `/pr settings` the game's settings, `/pr toggle`, `/pr enable` and `/pr disable` turn the messages on or off, `/pr ver` prints the version, and `/pr` alone lists them.
 
 - In the `pattern` field, compose your desired message format. You can choose from several predefined tags.
+- `Minimum change` hides the messages for small changes, gains and losses alike (bars, tracking and session gains still update). 0 shows every change.
 - Define your ideal bar to represent your reputation progress.
     - Choose an optimal character, and determine how many of these will form the bar.
     - Or use texture for the bar. Define its width and height.
