@@ -1,4 +1,4 @@
-# v1.6.3 (Unreleased)
+# Unreleased
 
 ## New
 - Message: a `Minimum change` option on the `Message` tab hides the messages for reputation changes smaller than the set value, gains and losses alike. Bars, tracking and session gains still update. 0 (default) shows every change
