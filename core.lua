@@ -292,8 +292,6 @@ function private.setupFactions()
             end
         end
     end
-    Debug:Table("Factions", factions)
-    Debug:Table("FactionsIDMap", factionsIDMap)
 end
 
 function private.trackFaction(info)
@@ -671,7 +669,6 @@ function private.getFactionInfo(info)
         info["lastUpdated"] = time()
         info["session"] = session
         info.test, info.testOf = nil, nil -- a real change replaces a running test
-        Debug:Table("Info_BeforeUpdate_"..info.faction, info)
         if Options.Enabled then
             factions[info.faction].info = private.getRepInfo(info)
         end
@@ -768,20 +765,6 @@ function private.printReputation(info)
     if Options.Track and not Options.Splash and not info.test then
         private.trackFaction(info)
     end
-
-    if Options.Debug then
-        info.prefix = ""
-        info.suffix = ""
-        Debug:Table("Info_"..tostring(info.faction), info)
-        local debug = {}
-        local tkeys = {}
-        for k in pairs(Tags.Definition) do table.insert(tkeys, k) end
-        table.sort(tkeys)
-        for _, k in ipairs(tkeys) do
-            debug[k] = Tags.Definition[k].value(info)
-        end
-        Debug:Table("Tags_"..tostring(info.faction), debug)
-    end
 end
 
 function Addon:SetBarsOptions()
@@ -816,12 +799,9 @@ end
 
 function private.processAllFactions(factionInfo)
     -- OK, need to run even if Options.Enabled is false to avoid wrong session gains
-    local startTime = Options.Debug and debugprofilestop() -- ms timestamp; doesn't reset the shared profiler like debugprofilestart
-    local checked = 0
     local trackFaction
     for _, v in pairs(factions) do
         if v.id ~= delveFaction.factionID then
-            checked = checked + 1
             local currentOld = (v.info.current or 0) + (v.info.bottom or 0)
             local info = private.getRepInfo(v.info)
             local change = (info.current or 0) + (info.bottom or 0) - currentOld
@@ -829,7 +809,6 @@ function private.processAllFactions(factionInfo)
                 change = factionInfo.change * ((factionInfo.negative and -1) or 1)
             end
             if change ~= 0 then
-                Debug:Info("ProcessAllFactions", tostring(v.id) .. " name: " .. tostring(v.info.faction) .. " change: " .. change)
                 info.change = math.abs(change)
                 info.negative = change < 0
                 local session = private.getFactionSession(info)
@@ -847,10 +826,6 @@ function private.processAllFactions(factionInfo)
         end
     end
     if trackFaction then private.trackFaction(trackFaction) end
-    Debug:Table("Factions", factions)
-    if startTime then
-        Debug:Info("ProcessAllFactions", ("%d factions checked in %.1f ms"):format(checked, debugprofilestop() - startTime))
-    end
 end
 
 function private.processFaction(faction, change)
@@ -859,7 +834,6 @@ function private.processFaction(faction, change)
     end
     if not faction then return end
     local info = {}
-    Debug:Info("Event", ((faction == nil and "N/A") or faction) .. ": " .. ((change == nil and "N/A") or change))
     info["faction"] = faction
 
     if type(change) == "number" then
@@ -879,17 +853,12 @@ function private.processFaction(faction, change)
                 info = private.getFactionInfo(info)
                 private.printReputation(info)
                 Addon:UpdateBars()
-                if factions[info.faction] then
-                    Debug:Info("New Faction", tostring(info.faction) .. ((factions[info.faction].id and " found") or " not found"))
-                else
+                if not factions[info.faction] then
                     Debug:Info("New Faction", tostring(info.faction) .. " not initialized")
                 end
             end)
         elseif (info.faction == delveFaction.name) and factions[delveFaction.name].info then
-            C_Timer.After(0.5, function()
-                Debug:Info("ProcessFaction", "Processing Delve's Journey changes")
-                private.precessDelveFaction()
-            end)
+            C_Timer.After(0.5, private.precessDelveFaction)
         else
             C_Timer.After(0.5, function()
                 if info["change"] == 0 then
@@ -925,23 +894,16 @@ function private.processFaction(faction, change)
 end
 
 function private.precessDelveFaction()
-    Debug:Info("PrecessDelveFaction", "Processing Delve's Journey changes")
-    Debug:Table("DelveFaction", delveFaction or {})
-    Debug:Table("Faction_BeforeDelveUpdate", factions[delveFaction.name] or {})
     if not factions[delveFaction.name] then return end
     local delveInfo = factions[delveFaction.name].info
     local info = {faction = delveFaction.name}
-    Debug:Table("DelveInfo_BeforeUpdate", delveInfo or {})
     if delveInfo then
         local current = delveInfo.current
         local maximum = delveInfo.maximum
         local level = delveInfo.level
-        Debug:Info("DelveInfo", current, maximum, level)
         local data = GetMajorFactionRenownInfo(delveFaction.factionID)
-        Debug:Table("DelveData", data or {})
         if data then
             info.change = data.renownReputationEarned - current + maximum * (data.renownLevel - level)
-            Debug:Table("DelveInfo_AfterUpdate", info or {})
             if info.change and info.change > 0 then
                 info = private.getFactionInfo(info)
                 private.printReputation(info)
@@ -958,8 +920,7 @@ function private.CombatTextUpdated(_, messagetype)
 	end
 end
 
-function private.StandingUpdated(_, factionID, updatedStanding)
-    Debug:Info("StandingUpdated", factionID, updatedStanding)
+function private.StandingUpdated(_, factionID)
     if not factionID then return end
     local faction = factionsIDMap[factionID]
     if not faction then
@@ -974,16 +935,11 @@ function private.StandingUpdated(_, factionID, updatedStanding)
 end
 
 -- process Delve's Journey currency looted
-function private.LootToast(_, typeIdentifier, itemLink, quantity)
+function private.LootToast(_, typeIdentifier, itemLink)
     if typeIdentifier == "currency" then
         local currencyInfo = GetCurrencyInfoFromLink(itemLink)
-        Debug:Info("Currency", itemLink, quantity)
-        Debug:Table("Currency", currencyInfo)
         if currencyInfo and ((currencyInfo.currencyID == delveFaction.currencyID) or (currencyInfo.currencyID == delveFaction.currencyAltID)) then
-            C_Timer.After(0.5, function()
-                Debug:Info("LoadToast", "Processing Delve's Journey changes")
-                private.precessDelveFaction()
-            end)
+            C_Timer.After(0.5, private.precessDelveFaction)
         end
     end
 end
@@ -993,10 +949,7 @@ function private.UpdateFaction()
     Addon:UpdateDataBrokerText() -- the watched faction may have changed
     local uiMapID = GetBestMapForUnit("player")
     if not IsDelveInProgress() and not IsDelveComplete() and not delveFaction.maps[uiMapID] then return end
-    C_Timer.After(0.5, function()
-        Debug:Info("UpdateFactions", "Processing Delve's Journey changes")
-        private.precessDelveFaction()
-    end)
+    C_Timer.After(0.5, private.precessDelveFaction)
 end
 
 function private.HideReward()

@@ -6,7 +6,6 @@ local ConfigRegistry = LibStub("AceConfigRegistry-3.0")
 local ConfigDialog = LibStub("AceConfigDialog-3.0")
 
 local factions = Addon.Factions
-local Debug = Addon.DEBUG
 local Const = Addon.CONST
 
 local searchQuery = ""
@@ -102,7 +101,6 @@ local function standingColorsSet(value)
     end
 
     local REP_COLORS = copy(Addon.CONST.REP_COLORS)
-    Debug:Table("colors", REP_COLORS)
     if value == "blizzard" then Addon.db.profile.Colors = REP_COLORS.blizzardColors end
     if value == "ascii" then Addon.db.profile.Colors = REP_COLORS.asciiColors end
     if value == "wowpro" then Addon.db.profile.Colors = REP_COLORS.wowproColors end
