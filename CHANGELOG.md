@@ -13,6 +13,7 @@
 - Fixed typos in the options
 - Updated LibSink-2.0 library
 - Updated LibDBIcon-1.0 library
+- Updated LibSharedMedia-3.0 library
 
 # v1.6.2 (27.11.2026)
 
