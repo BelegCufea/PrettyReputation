@@ -69,7 +69,7 @@ local function ShowFactionTooltip(bar)
         local faction = factions[bar.faction]
         if faction.info and faction.info.name then
             local name = Addon:ConstructMessage(faction.info, "[name]")
-            if Options.FavoriteFactions[faction.info.name] then
+            if Addon:GetFavorites()[faction.info.name] then
                 name = name .. " |cnPURE_GREEN_COLOR:(F)|r"
             end
             local tooltipAnchor, ofsx, ofsy = ConstructTooltipAnchor(Options.Bars.tooltipAnchor)
@@ -121,7 +121,7 @@ local function Expired(info)
         expired = info and ((now - (info.lastUpdated or 0)) >= Options.Bars.removeAfter)
     end
 
-    if info and Options.FavoriteFactions[info.name] then
+    if info and Addon:GetFavorites()[info.name] then
         expired = false
     end
     if info and Addon.IsIgnored(info.name) then
@@ -134,17 +134,13 @@ end
 local function OnClick(bar, button)
     if button == "RightButton" then
         if IsShiftKeyDown() then
-            Options.IgnoredFactions[bar.faction] = true -- Expired() then removes the bar
+            Addon:GetIgnored()[bar.faction] = true -- Expired() then removes the bar
         end
         RemoveBar(bar)
     end
     if button == "LeftButton" then
-        local faction = bar.faction
-        if Options.FavoriteFactions[faction] then
-            Options.FavoriteFactions[faction] = false
-        else
-            Options.FavoriteFactions[faction] = true
-        end
+        local favorites = Addon:GetFavorites()
+        favorites[bar.faction] = not favorites[bar.faction]
     end
 end
 
@@ -192,8 +188,9 @@ function Bars:Update()
         return -- hidden: don't build bars (the expiry timer is off); OnEnable updates them again
     end
     if not BarsGroup then return end
+    local favorites = Addon:GetFavorites()
     for _, v in pairs(factions) do
-        if v.info and v.info.name and not Addon.IsIgnored(v.info.name) and ((v.info.session and v.info.session ~= 0 and not Expired(v.info)) or (Options.FavoriteFactions[v.info.name])) then
+        if v.info and v.info.name and not Addon.IsIgnored(v.info.name) and ((v.info.session and v.info.session ~= 0 and not Expired(v.info)) or favorites[v.info.name]) then
             Addon:SetInfoColors(v.info) -- colour settings may have changed since this info was built
             local bar = v.bar
             if not bar then

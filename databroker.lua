@@ -110,7 +110,7 @@ end
 function private.AddRow(tooltip, columns, info, numColumns)
     local line = tooltip:AddLine()
     local options = Options()
-    local ignored = options.Broker.ignored == "dim" and options.IgnoredFactions[info.faction]
+    local ignored = options.Broker.ignored == "dim" and Addon:GetIgnored()[info.faction]
     for i, column in ipairs(columns) do
         local colSpan = (i == #columns) and (numColumns - i + 1) or 1
         local text = Addon:ConstructMessage(info, column.pattern)
@@ -139,8 +139,8 @@ end
 function private.IsVisible(name, faction)
     local options = Options()
     if not faction.id or faction.isHeader then return false end
-    if options.Broker.ignored == "hide" and options.IgnoredFactions[name] then return false end
-    if options.FavoriteFactions[name] then return true end
+    if options.Broker.ignored == "hide" and Addon:GetIgnored()[name] then return false end
+    if Addon:GetFavorites()[name] then return true end
     if options.Broker.hideInactive and faction.inactive then return false end
     if (faction.session or 0) ~= 0 then return true end
     if options.Broker.hideHidden and not faction.order and not faction.special then return false end
@@ -168,7 +168,7 @@ function private.CollectGroups()
     for name, faction in pairs(factions) do
         if private.IsVisible(name, faction) then
             local groupName, order
-            if options.Broker.favoritesGroup and options.FavoriteFactions[name] then
+            if options.Broker.favoritesGroup and Addon:GetFavorites()[name] then
                 groupName, order = FAVORITES, -1
             elseif options.Broker.grouping == "headers" and faction.inactive then
                 groupName, order = INACTIVE, math.huge
@@ -218,10 +218,12 @@ function private.SessionEntries()
     local window = options.Broker.sessionWindow or 0
     local now = time()
     local entries = {}
+    local favorites = Addon:GetFavorites()
+    local hidden = options.Broker.ignored == "hide" and Addon:GetIgnored() or {} -- else ignored ones show, AddRow dims them
     for name, faction in pairs(factions) do
         local changed = (faction.session or 0) ~= 0 and (window == 0 or (now - (faction.lastChange or 0)) <= window)
-        local favorite = options.Broker.sessionFavorites and options.FavoriteFactions[name]
-        if faction.id and (changed or favorite) and not Addon.IsIgnored(name) then
+        local favorite = options.Broker.sessionFavorites and favorites[name]
+        if faction.id and (changed or favorite) and not hidden[name] and not Addon.IsIgnoredHeader(name) then
             local info = Addon:GetFreshInfo(name)
             if info then entries[#entries + 1] = { name = name, faction = faction, info = info } end
         end
@@ -252,10 +254,10 @@ function private.OnFactionClick(_, entry, button)
         end
     elseif button == "RightButton" then
         if IsShiftKeyDown() then
-            local ignored = Options().IgnoredFactions
+            local ignored = Addon:GetIgnored()
             ignored[entry.name] = (not ignored[entry.name]) or nil
         else
-            local favorites = Options().FavoriteFactions
+            local favorites = Addon:GetFavorites()
             favorites[entry.name] = not favorites[entry.name]
         end
         Addon:UpdateBars()

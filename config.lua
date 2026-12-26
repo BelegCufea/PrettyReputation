@@ -238,6 +238,22 @@ end
 local function BrokerListDisabled() return not Addon.db.profile.Broker.showList end
 local function BrokerSessionDisabled() return not Addon.db.profile.Broker.sessionShow end
 
+-- "Only for this character" on the Favorites and Ignored tabs (see Addon:SetOwnList)
+local function OwnListToggle(list, label)
+    return {
+        type = "toggle",
+        order = 12,
+        name = "Only for this character",
+        desc = "This character keeps its own " .. label .. ", whichever profile it uses. The first time, they start as a copy of the profile's. Turn off to use the profile's again; the character's own are kept for later.",
+        width = "full",
+        get = function() return Addon:HasOwnList(list) end,
+        set = function(_, value)
+            Addon:SetOwnList(list, value)
+            SetBarsOptions()
+        end,
+    }
+end
+
 local options = {
 	name = Addon.CONST.METADATA.NAME,
 	type = "group",
@@ -1076,14 +1092,14 @@ local options = {
                                     type = "select",
                                     order = 55,
                                     name = "Ignored factions",
-                                    desc = "How factions from the Ignored tab show in the list. The [ignored] tag marks them in the rows.",
+                                    desc = "How factions from the Ignored tab show in the list and in the session gains/losses. The [ignored] tag marks them in the rows.",
                                     values = {
                                         ["normal"] = "Show normally",
                                         ["dim"] = "Dim",
                                         ["hide"] = "Hide",
                                     },
                                     style = "dropdown",
-                                    disabled = BrokerListDisabled,
+                                    disabled = function() return BrokerListDisabled() and BrokerSessionDisabled() end,
                                     get = BrokerGet("ignored"),
                                     set = BrokerSet("ignored"),
                                 },
@@ -1499,6 +1515,7 @@ local options = {
                     name = "Choose favorite factions",
                     order = 10,
                 },
+                OwnList = OwnListToggle("FavoriteFactions", "favorites"),
                 search = {
                     type = "input",
                     name = "Search",
@@ -1514,10 +1531,10 @@ local options = {
                     name = "Visible Factions",
                     values = function() return getFactions("standard") end,
                     get = function(info, key)
-                        return Addon.db.profile.FavoriteFactions[key] or false
+                        return Addon:GetFavorites()[key] or false
                     end,
                     set = function(info, key, value)
-                        Addon.db.profile.FavoriteFactions[key] = value
+                        Addon:GetFavorites()[key] = value
                         SetBarsOptions()
                     end,
                     order = 30,
@@ -1527,10 +1544,10 @@ local options = {
                     name = "Hiden Factions",
                     values = function() return getFactions("blizzFix") end,
                     get = function(info, key)
-                        return Addon.db.profile.FavoriteFactions[key] or false
+                        return Addon:GetFavorites()[key] or false
                     end,
                     set = function(info, key, value)
-                        Addon.db.profile.FavoriteFactions[key] = value
+                        Addon:GetFavorites()[key] = value
                         SetBarsOptions()
                     end,
                     order = 40,
@@ -1544,9 +1561,10 @@ local options = {
             args = {
                 description = {
                     type = "description",
-                    name = "Choose factions to ignore: no reputation messages, bars or splash for them. Their gains still count in the session totals, and they stay in the Broker list.",
+                    name = "Choose factions to ignore: no reputation messages, bars or splash for them. Their gains still count in the session totals, and they stay in the Broker tooltip (dimmed, or as set on the Broker tab).",
                     order = 10,
                 },
+                OwnList = OwnListToggle("IgnoredFactions", "ignored factions"),
                 IgnoreHeaderFactions = {
                     type = "toggle",
                     name = "Ignore header factions",
@@ -1574,10 +1592,10 @@ local options = {
                     name = "Visible Factions",
                     values = function() return getFactions("standard") end,
                     get = function(info, key)
-                        return Addon.db.profile.IgnoredFactions[key] or false
+                        return Addon:GetIgnored()[key] or false
                     end,
                     set = function(info, key, value)
-                        Addon.db.profile.IgnoredFactions[key] = value or nil
+                        Addon:GetIgnored()[key] = value or nil
                         SetBarsOptions()
                     end,
                     order = 30,
@@ -1587,10 +1605,10 @@ local options = {
                     name = "Hiden Factions",
                     values = function() return getFactions("blizzFix") end,
                     get = function(info, key)
-                        return Addon.db.profile.IgnoredFactions[key] or false
+                        return Addon:GetIgnored()[key] or false
                     end,
                     set = function(info, key, value)
-                        Addon.db.profile.IgnoredFactions[key] = value or nil
+                        Addon:GetIgnored()[key] = value or nil
                         SetBarsOptions()
                     end,
                     order = 40,

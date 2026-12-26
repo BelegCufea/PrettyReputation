@@ -328,7 +328,7 @@ Addon.TAGS.Definition = {
     ["ignored"] = {
         desc = "Shows 'Ignored' for a faction on the Ignored tab, nothing for others (use it with a prefix/suffix, e.g. [{ (}ignored{)}])",
         value = function(info)
-            if Addon.db.profile.IgnoredFactions[info.faction] then
+            if Addon:GetIgnored()[info.faction] then
                 return IGNORED or "Ignored"
             end
             return ""

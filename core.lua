@@ -142,10 +142,15 @@ local AddonDB_Defaults = {
         sinkChatFrames = {"ChatFrame1"},
         Splash = false,
         Debug = false,
+        -- read these two lists through Addon:GetFavorites() / Addon:GetIgnored(): a character can have its own
         FavoriteFactions = {},
         IgnoreHeaderFactions = true, -- also ignore pure Reputation panel headers (groups without a reputation of their own)
         IgnoredFactions = {},-- no messages, bars or splash for these (their session gains are still counted)
-    }
+    },
+    char = {
+        -- true: this character uses its own list (db.char.<list>, created on first use) in every profile
+        OwnLists = { FavoriteFactions = false, IgnoredFactions = false },
+    },
 }
 
 function private.saveRepHeaders()
@@ -699,11 +704,47 @@ function Addon:ConstructMessage(info, pattern)
     return message
 end
 
--- ignored on the Ignored tab, or a pure Reputation panel header (Alliance, ...) while "Ignore header factions" is on
-function Addon.IsIgnored(name)
-    if Options.IgnoredFactions[name] then return true end
+-- The active list (faction name -> true): the character's own one when it opted in, else the profile's
+function private.getFactionList(list)
+    local char = Addon.db.char
+    return char.OwnLists[list] and char[list] or Addon.db.profile[list]
+end
+
+function Addon:GetFavorites()
+    return private.getFactionList("FavoriteFactions")
+end
+
+function Addon:GetIgnored()
+    return private.getFactionList("IgnoredFactions")
+end
+
+function Addon:HasOwnList(list)
+    return Addon.db.char.OwnLists[list]
+end
+
+-- list: "FavoriteFactions" or "IgnoredFactions". The first time, the character's list starts as a copy of the
+-- profile's; turning it off keeps it for the next time.
+function Addon:SetOwnList(list, enabled)
+    local char = Addon.db.char
+    if enabled and not char[list] then
+        local own = {}
+        for name, value in pairs(Addon.db.profile[list]) do
+            if value then own[name] = true end
+        end
+        char[list] = own
+    end
+    char.OwnLists[list] = enabled
+end
+
+-- a pure Reputation panel header (Alliance, ...) while "Ignore header factions" is on
+function Addon.IsIgnoredHeader(name)
     local faction = factions[name]
     return Options.IgnoreHeaderFactions and faction and faction.isHeader or false
+end
+
+-- ignored on the Ignored tab, or an ignored header
+function Addon.IsIgnored(name)
+    return Addon:GetIgnored()[name] or Addon.IsIgnoredHeader(name)
 end
 
 function private.printReputation(info)

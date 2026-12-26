@@ -2,6 +2,8 @@
 
 ## New
 - Message: a `Minimum change` option on the `Message` tab hides the messages for reputation changes smaller than the set value, gains and losses alike. Bars, tracking and session gains still update. 0 (default) shows every change
+- Favorites and ignored factions per character: a new option `Only for this character` on the `Favorites` and the `Ignored` tab (default off) gives the character its own list, starting as a copy of the profile's. Characters can then share one profile, and switching, copying or resetting profiles doesn't change the character's choices
+- Broker tooltip: ignored factions now show in the session gains/losses too, dimmed like in the list. The option `Ignored factions` on the `Broker` tab applies to both places; set it to `Hide` to keep them out
 
 # v1.6.2 (27.11.2026)
 
