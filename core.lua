@@ -1174,6 +1174,8 @@ end
 function Addon:RefreshConfig()
     Options = self.db.profile
     private.setInterpolateColors()
+    Addon:SetBarsOptions()
+    Addon:UpdateBars()
 end
 
 function Addon:OnEnable()

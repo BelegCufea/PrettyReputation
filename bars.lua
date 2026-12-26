@@ -247,6 +247,8 @@ function Bars:AnchorMoved()
 end
 
 function Bars:SetOptions()
+    Options = Addon.db.profile -- another table after a profile change
+    if not BarsGroup then return end -- not enabled yet, OnEnable calls this again
     if Options.Bars.icon then
         BarsGroup:ShowIcon()
     else
