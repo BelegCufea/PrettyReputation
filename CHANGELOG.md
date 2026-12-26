@@ -12,6 +12,7 @@
 - Bumped TOC (12.1.7)
 - Fixed typos in the options
 - Updated LibSink-2.0 library
+- Updated LibDBIcon-1.0 library
 
 # v1.6.2 (27.11.2026)
 
