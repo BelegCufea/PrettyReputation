@@ -8,6 +8,10 @@
 ## Fix
 - Switching, copying or resetting a profile now applies right away to the bars (look, position, patterns, on/off), the message output, the minimap icon and the addon compartment button, no `/reload` needed
 
+## Misc
+- Bumped TOC (12.1.7)
+- Fixed typos in the options
+
 # v1.6.2 (27.11.2026)
 
 ## New

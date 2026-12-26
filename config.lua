@@ -31,7 +31,7 @@ local function conditionalTags()
     result = result .. "\n"
     result = result .. "Format is: |cnGOLD_FONT_COLOR:[{prefix}TAG{suffix}]|r, where both {prefix} and {suffix} are optional." .. "\n"
     result = result .. "If [TAG] would return empty value, the output of [{prefix}TAG{suffix}] is also empty (ie. nothing will be displayed) " .. "\n"
-    result = result .. "No spaces are alowed except inside {} brackets as part of prefix or suffix text." .. "\n"
+    result = result .. "No spaces are allowed except inside {} brackets as part of prefix or suffix text." .. "\n"
     result = result .. "\n"
     result = result .. "For example, |cnGOLD_FONT_COLOR:[{Level }paragonLevel{ paragon}]|r will display |cnGOLD_FONT_COLOR:Level 5 paragon|r if the Paragon level is 5, and nothing will be displayed if the faction does not have a Paragon level or has not reached it yet." .. "\n"
     return result
@@ -1529,7 +1529,7 @@ local options = {
                 },
                 list2 = {
                     type = "multiselect",
-                    name = "Hiden Factions",
+                    name = "Hidden Factions",
                     values = function() return getFactions("blizzFix") end,
                     get = function(info, key)
                         return Addon:GetFavorites()[key] or false
@@ -1590,7 +1590,7 @@ local options = {
                 },
                 list2 = {
                     type = "multiselect",
-                    name = "Hiden Factions",
+                    name = "Hidden Factions",
                     values = function() return getFactions("blizzFix") end,
                     get = function(info, key)
                         return Addon:GetIgnored()[key] or false
