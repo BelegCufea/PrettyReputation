@@ -404,19 +404,20 @@ function Addon:InitializeDataBroker()
     Addon.BrokerModule = LibDataBroker:NewDataObject(ADDON_NAME, settings)
     private.SetLabelText()
     Addon.icon = LibStub("LibDBIcon-1.0")
-    Addon.icon:Register(Addon.CONST.METADATA.NAME, Addon.BrokerModule, Addon.db.profile.minimapIcon)
-    if Addon.db.profile.minimapIcon.hide then
-        Addon.icon:Hide(Addon.CONST.METADATA.NAME)
+    Addon.icon:Register(Const.METADATA.NAME, Addon.BrokerModule, options.minimapIcon)
+    Addon:UpdateMinimapButton()
+end
+
+-- Minimap icon and addon compartment button as set in the current profile
+function Addon:UpdateMinimapButton()
+    if not Addon.icon then return end -- created a few seconds after login, with the profile active then
+    local options = Options()
+    Addon.icon:Refresh(Const.METADATA.NAME, options.minimapIcon)
+    -- not guarded by IsButtonInCompartment: it reads a flag stored in the profile, which can be wrong after
+    -- a profile change. Both calls do nothing when the button is already added / removed.
+    if options.AddonCompartment.hide then
+        Addon.icon:RemoveButtonFromCompartment(Const.METADATA.NAME)
     else
-        Addon.icon:Show(Addon.CONST.METADATA.NAME)
-    end
-    if Addon.db.profile.AddonCompartment.hide then
-        if Addon.icon:IsButtonInCompartment(Addon.CONST.METADATA.NAME) then
-            Addon.icon:RemoveButtonFromCompartment(Addon.CONST.METADATA.NAME)
-        end
-    else
-        if not Addon.icon:IsButtonInCompartment(Addon.CONST.METADATA.NAME) then
-            Addon.icon:AddButtonToCompartment(Addon.CONST.METADATA.NAME)
-        end
+        Addon.icon:AddButtonToCompartment(Const.METADATA.NAME)
     end
 end

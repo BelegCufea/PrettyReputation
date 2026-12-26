@@ -6,7 +6,7 @@
 - Broker tooltip: ignored factions now show in the session gains/losses too, dimmed like in the list. The option `Ignored factions` on the `Broker` tab applies to both places; set it to `Hide` to keep them out
 
 ## Fix
-- Bars: switching, copying or resetting a profile now applies to the bars right away (look, position, patterns, on/off), no `/reload` needed
+- Switching, copying or resetting a profile now applies right away to the bars (look, position, patterns, on/off), the message output, the minimap icon and the addon compartment button, no `/reload` needed
 
 # v1.6.2 (27.11.2026)
 

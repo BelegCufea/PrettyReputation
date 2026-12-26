@@ -289,11 +289,7 @@ local options = {
                             get = function(info) return not Addon.db.profile.minimapIcon.hide end,
                             set = function(info, value)
                                 Addon.db.profile.minimapIcon.hide = not value
-                                if Addon.db.profile.minimapIcon.hide then
-                                    Addon.icon:Hide(Addon.CONST.METADATA.NAME)
-                                else
-                                    Addon.icon:Show(Addon.CONST.METADATA.NAME)
-                                end
+                                Addon:UpdateMinimapButton()
                              end
                         },
                         Compartment = {
@@ -304,15 +300,7 @@ local options = {
                             get = function(info) return not Addon.db.profile.AddonCompartment.hide end,
                             set = function(info, value)
                                 Addon.db.profile.AddonCompartment.hide = not value
-                                if Addon.db.profile.AddonCompartment.hide then
-                                    if Addon.icon:IsButtonInCompartment(Addon.CONST.METADATA.NAME) then
-                                        Addon.icon:RemoveButtonFromCompartment(Addon.CONST.METADATA.NAME)
-                                    end
-                                else
-                                    if not Addon.icon:IsButtonInCompartment(Addon.CONST.METADATA.NAME) then
-                                        Addon.icon:AddButtonToCompartment(Addon.CONST.METADATA.NAME)
-                                    end
-                                end
+                                Addon:UpdateMinimapButton()
                              end
                         },
                        Splash = {

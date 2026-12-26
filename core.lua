@@ -1174,6 +1174,8 @@ end
 function Addon:RefreshConfig()
     Options = self.db.profile
     private.setInterpolateColors()
+    Addon:SetSinkStorage(Options) -- the message output
+    Addon:UpdateMinimapButton()
     Addon:SetBarsOptions()
     Addon:UpdateBars()
 end
